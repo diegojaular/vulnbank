@@ -85,7 +85,7 @@ return jdbc.queryForList(sql);
 `username` y `password` se concatenan a mano. La consulta *pretendida* es:
 
 ```sql
-SELECT ... FROM users WHERE username = 'diego' AND password = 'S3cr3tPass!'
+SELECT ... FROM users WHERE username = 'carlos' AND password = 'S3cr3tPass!'
 ```
 
 Pero el contenido de esas variables lo elige el atacante, y puede contener SQL.
@@ -223,10 +223,10 @@ Espera a ver `Started VulnbankApplication`. Queda escuchando en `http://localhos
 ```bash
 curl -s -X POST http://localhost:8080/api/login \
   -H "Content-Type: application/json" \
-  -d "{\"username\":\"diego\",\"password\":\"S3cr3tPass!\"}"
+  -d "{\"username\":\"carlos\",\"password\":\"S3cr3tPass!\"}"
 ```
 
-Debe responder `"ok":true` con el usuario `diego`. Prueba también una contraseña mala: debe
+Debe responder `"ok":true` con el usuario `carlos`. Prueba también una contraseña mala: debe
 responder `"ok":false`. Esto demuestra que la validación "normal" sí funciona.
 
 **3. Lanza el bypass de autenticación** (entrar como admin sin su contraseña):
