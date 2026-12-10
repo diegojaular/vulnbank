@@ -1,54 +1,33 @@
 # VulnBank — laboratorio de vulnerabilidades web (Java + Spring Boot)
 
-Aplicación **deliberadamente vulnerable** que reproduce, sobre un stack real
-(Spring Boot + JDBC + base de datos), los fallos de seguridad más habituales en
-aplicaciones Java empresariales. Cada vulnerabilidad viene con:
+Colección de vulnerabilidades web **introducidas a propósito** sobre un stack real
+(Spring Boot + JDBC + base de datos), para estudiarlas desde el punto de vista de quien
+programa la aplicación (AppSec / código seguro).
 
-- el **código vulnerable** ejecutable,
-- una **explotación** paso a paso que puedes reproducir tú mismo,
-- y el **arreglo** explicado, con el enfoque defensivo correcto.
-
-El objetivo es didáctico: entender *por qué* falla el código y cómo se escribe seguro,
-desde el punto de vista de quien programa la aplicación (AppSec / código seguro).
+Cada vulnerabilidad es un **mini-proyecto independiente** en su propia carpeta, con su código
+ejecutable y un writeup que explica la explotación paso a paso y el arreglo.
 
 > ⚠️ Este proyecto contiene vulnerabilidades a propósito. **No lo despliegues en internet
 > ni reutilices su código en producción.**
 
 ## Vulnerabilidades
 
-| #  | Vulnerabilidad | OWASP | Writeup |
+| #  | Vulnerabilidad | OWASP | Carpeta |
 |----|----------------|-------|---------|
-| 01 | SQL Injection en el login | A03 Injection | [docs/01-sql-injection.md](docs/01-sql-injection.md) |
+| 01 | SQL Injection en el login | A03 Injection | [01_sql_injection/](01_sql_injection/writeup/resumen.md) |
+| 02 | XSS almacenado (concepto de transferencia) | A03 Injection | [02_xss/](02_xss/writeup/resumen.md) |
 
-*(se irán añadiendo más: XSS, control de acceso roto, almacenamiento de contraseñas, config insegura...)*
+*(se irán añadiendo más: control de acceso roto, almacenamiento de contraseñas, config insegura...)*
 
-## Cómo ejecutarlo
+## Cómo ejecutar una vulnerabilidad
 
-Requisitos: **Java 17+**. No hace falta instalar Maven ni una base de datos (se usa el
-Maven wrapper incluido y una base de datos H2 en memoria).
-
-```bash
-./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
-```
-
-La API queda en `http://localhost:8080`. Usuarios de prueba: `diego` / `S3cr3tPass!`,
-`admin` / `adminPassword`, `maria` / `maria2024`.
-
-### Probar el login
+Requisitos: **Java 17+** (no hace falta instalar Maven ni base de datos). Cada carpeta es una
+app autocontenida; te metes en ella y la arrancas con el Maven wrapper incluido:
 
 ```bash
-# Login legítimo
-curl -s -X POST http://localhost:8080/api/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"diego","password":"S3cr3tPass!"}'
-
-# Inyección SQL: entrar como admin sin su contraseña
-curl -s -X POST http://localhost:8080/api/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin'"'"' -- ","password":"x"}'
+cd 01_sql_injection
+./mvnw spring-boot:run        # Windows: .\mvnw.cmd spring-boot:run
 ```
 
-## Stack
-
-- Java 17 · Spring Boot · Spring JDBC
-- Base de datos H2 en memoria (consola en `http://localhost:8080/h2-console`)
+Queda en `http://localhost:8080`. Los pasos para reproducir el ataque están en el `writeup`
+de cada carpeta.

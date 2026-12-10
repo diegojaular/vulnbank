@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>VulnBank · Movimientos</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #eef1f5; margin: 0; color: #223; }
+        .wrap { max-width: 520px; margin: 40px auto; }
+        h1 { font-size: 20px; }
+        .mov { background: #fff; padding: 10px 14px; border-radius: 6px; margin-bottom: 6px;
+               box-shadow: 0 1px 4px rgba(0,0,0,.07); display: flex; justify-content: space-between; }
+        .imp { font-variant-numeric: tabular-nums; }
+        .neg { color: #c33; }
+        .form { margin-top: 24px; background: #fff; padding: 16px; border-radius: 6px; }
+        .form input { width: 100%; box-sizing: border-box; padding: 8px; margin-top: 6px;
+                      border: 1px solid #ccd; border-radius: 4px; }
+        .form button { margin-top: 12px; padding: 8px 16px; background: #2a6; color: #fff;
+                       border: 0; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <h1>Mis movimientos</h1>
+        <div id="lista"></div>
+
+        <div class="form">
+            <b>Nueva transferencia</b>
+            <input id="concepto" placeholder="concepto (ej. alquiler mayo)">
+            <input id="importe" placeholder="importe" type="number">
+            <button onclick="enviar()">Enviar</button>
+        </div>
+    </div>
+
+    <script>
+        function pintar(movs) {
+            const lista = document.getElementById('lista');
+            lista.innerHTML = '';
+            for (const m of movs) {
+                const fila = document.createElement('div');
+                fila.className = 'mov';
+                const signo = m.IMPORTE < 0 ? 'imp neg' : 'imp';
+                fila.innerHTML = '<span>' + m.CONCEPTO + '</span>' +
+                                 '<span class="' + signo + '">' + m.IMPORTE + ' €</span>';
+                lista.appendChild(fila);
+            }
+        }
+
+        function cargar() {
+            fetch('/api/movimientos').then(r => r.json()).then(pintar);
+        }
+
+        function enviar() {
+            fetch('/api/movimientos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    concepto: document.getElementById('concepto').value,
+                    importe: document.getElementById('importe').value
+                })
+            }).then(() => {
+                document.getElementById('concepto').value = '';
+                document.getElementById('importe').value = '';
+                cargar();
+            });
+        }
+
+        cargar();
+    </script>
+</body>
+</html>
